@@ -82,6 +82,13 @@ Current targets:
 
 Example: `-DTARGET_BOARD=GENERIC_VTX -DBUILD_VARIANT=NO_OSC`.
 
+### Font set
+
+The default `FONT_SET=BETAFLIGHT` keeps the existing firmware font. To build
+with the INAV font table from OpenOSD-X, set `-DFONT_SET=INAV`; this option is
+for monochrome builds and cannot be combined with the STM32G474 `COLOR` build
+variant.
+
 ## How It Works
 
 ### Hardware Architecture

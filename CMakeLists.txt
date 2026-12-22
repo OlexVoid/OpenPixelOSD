@@ -14,6 +14,11 @@ cmake_minimum_required(VERSION 3.22)
 # VTX/PA is NOT a build variant -- it is a property of the selected
 # TARGET_BOARD, declared in that board's target.cmake (see below).
 set(BUILD_VARIANT "" CACHE STRING "Build variant: NO_OSC, BLINKY, MCO, PA_DEBUG, SWO, HD, GRAPHICS, COLOR (combine with +)")
+set(FONT_SET "BETAFLIGHT" CACHE STRING "OSD font set: BETAFLIGHT or INAV (INAV is monochrome only)")
+set_property(CACHE FONT_SET PROPERTY STRINGS BETAFLIGHT INAV)
+if(NOT FONT_SET STREQUAL "BETAFLIGHT" AND NOT FONT_SET STREQUAL "INAV")
+    message(FATAL_ERROR "Unknown FONT_SET '${FONT_SET}'. Choose BETAFLIGHT or INAV.")
+endif()
 
 set(TARGET_MCU "" CACHE STRING "Target MCU (e.g., STM32G431, STM32G474)")
 # set default to G431 if not specified
@@ -234,6 +239,15 @@ if(BUILD_VARIANT MATCHES "(^|\\+)COLOR($|\\+)" AND TARGET_MCU STREQUAL "STM32G47
     message(STATUS "Building with color OSD")
     set(BUILD_NAME "${BUILD_NAME}_COLOR")
     add_compile_definitions(USE_COLOR)
+endif()
+
+if(FONT_SET STREQUAL "INAV")
+    if(BUILD_VARIANT MATCHES "(^|\\+)COLOR($|\\+)" AND TARGET_MCU STREQUAL "STM32G474")
+        message(FATAL_ERROR "FONT_SET=INAV is only supported by monochrome builds.")
+    endif()
+    message(STATUS "Using INAV font set")
+    set(BUILD_NAME "${BUILD_NAME}_INAV")
+    add_compile_definitions(USE_INAV_FONT)
 endif()
 
 if(BUILD_VARIANT MATCHES "(^|\\+)GRAPHICS($|\\+)" AND TARGET_MCU STREQUAL "STM32G474")

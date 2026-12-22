@@ -2,7 +2,10 @@
 
 #include "main.h"
 
-#if defined(USE_COLOR)
+#if defined(USE_INAV_FONT)
+#include "font_inav.h"
+
+#elif defined(USE_COLOR)
 //#include "font_bf_betaflight_color.h"
 //#include "font_bf_bold_color.h"
 //#include "font_bf_clarity_color.h"
