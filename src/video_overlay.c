@@ -16,7 +16,7 @@
 #include "video_color.h"
 
 #if !defined(USE_GRAPHICS)
-#include "fonts/font_betaflight.h"
+#include "fonts/fonts.h"
 #include "logo/logo.h"
 #endif
 

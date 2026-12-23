@@ -13,7 +13,7 @@
 #include <string.h>
 #include "canvas_char.h"
 #include "video_overlay.h"
-#include "fonts/font_betaflight.h"
+#include "fonts/fonts.h"
 
 #include "fonts/font_system.h"
 #include <stdarg.h>
