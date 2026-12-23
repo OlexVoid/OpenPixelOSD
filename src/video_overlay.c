@@ -404,10 +404,14 @@ EXEC_RAM static void squash_canvas_raw_pixel_buff(uint16_t c, uint32_t glyph_row
 
 EXEC_RAM static void squash_canvas_raw_pixel_buff(uint16_t c, uint32_t glyph_row, uint32_t x_off)
 {
+#if defined(USE_INAV512FONT)
     uint16_t char_index = c;
     if (char_index >= FONT_CHARS) {
         char_index = (uint8_t)c;
     }
+#else
+    const uint16_t char_index = (uint8_t)c;
+#endif
     const uint8_t * const glyph = &font_data[char_index * FONT_STRIDE];
 
     uint16_t buf_index = x_off;
@@ -529,7 +533,7 @@ EXEC_RAM static void render_line(uint16_t line, uint8_t frame)
     // Render each character of the map
     for (i = 0; i < COLUMN_SIZE; i++) {
         c = canvas_char_map[active_buffer][map_row][i];
-#if !defined(USE_COLOR)
+#if defined(USE_INAV512FONT) && !defined(USE_COLOR)
         uint16_t cell = (uint16_t)map_row * COLUMN_SIZE + i;
         c |= (uint16_t)((canvas_char_font_page_map[active_buffer][cell >> 3] >> (cell & 0x07U)) & 1U) << 8;
 #endif

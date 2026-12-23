@@ -131,11 +131,13 @@ EXEC_RAM void video_draw_char_at(char ch, uint16_t x, uint16_t y, uint8_t font)
     //uint8_t fontColor[] = {PX_WHITE, PX_GREEN, PX_YELLOW, PX_RED};
 #if defined(USE_COLOR)
     const uint16_t char_index = (uint8_t)ch;
-#else
+#elif defined(USE_INAV512FONT)
     uint16_t char_index = ((uint16_t)(font & 0x03U) << 8) | (uint8_t)ch;
     if (char_index >= FONT_CHARS) {
         char_index = (uint8_t)ch;
     }
+#else
+    const uint16_t char_index = (uint8_t)ch;
 #endif
     const font_t *glyph = &font_data[char_index * FONT_STRIDE / sizeof(font_t)];
 

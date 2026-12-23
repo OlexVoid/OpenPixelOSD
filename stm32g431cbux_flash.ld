@@ -59,7 +59,7 @@ _Min_Heap_Size = 0x1000;      /* required amount of heap  */
 _Min_Stack_Size = 0x1000; /* required amount of stack */
 
 __eeprom_size = 0x1000;
-__msp_font_size = 0x8000;     /* 32K for two 256-character font pages */
+__msp_font_size = @MSP_FONT_SIZE@;
 
 /* Specify the memory areas */
 MEMORY

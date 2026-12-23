@@ -17,7 +17,11 @@ extern uint8_t __font_end;
 #define FLASH_FONT_ADDRESS      ((uint32_t)&__font_start)
 #define FLASH_FONT_SIZE         ((uint32_t)(&__font_end - &__font_start))
 #define FONT_CHARS_SIZE         64U // 64 bytes per char
+#if defined(USE_INAV512FONT)
 #define FONT_CHARS_COUNT        512U // Two 256-character font pages
+#else
+#define FONT_CHARS_COUNT        256U
+#endif
 
 #define FLASH_FONT_START_PAGE   ((FLASH_FONT_ADDRESS - FLASH_BANK1_BASE) / FLASH_PAGE_SIZE)
 #define FLASH_FONT_NB_PAGES     (FLASH_FONT_SIZE / FLASH_PAGE_SIZE)

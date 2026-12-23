@@ -15,7 +15,7 @@ typedef uint8_t canvasChar_t;
 
 extern canvasChar_t canvas_char_map[2][ROW_SIZE][COLUMN_SIZE];
 
-#if !defined(USE_GRAPHICS) && !defined(USE_COLOR)
+#if defined(USE_INAV512FONT) && !defined(USE_COLOR) && !defined(USE_GRAPHICS)
 #define CANVAS_FONT_PAGE_MAP_BYTES ((ROW_SIZE * COLUMN_SIZE + 7U) / 8U)
 extern uint8_t canvas_char_font_page_map[2][CANVAS_FONT_PAGE_MAP_BYTES];
 #endif

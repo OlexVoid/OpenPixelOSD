@@ -153,7 +153,11 @@ EXEC_RAM bool msp_displayport_handle_msp(uint8_t owner, uint16_t msp_cmd, uint16
             case MSP_DISPLAYPORT_FONTCHAR_WRITE:
                 #ifndef USE_COLOR
                 if (data_size == 68) {
+#if defined(USE_INAV512FONT)
                     uint16_t char_index = (uint16_t)payload[1] | ((uint16_t)payload[2] << 8);
+#else
+                    uint16_t char_index = payload[1];
+#endif
                     int result = update_font_symbol_write_bulk(char_index, &payload[4], data_size - 4);
                     if (result != UPDATE_FONT_OK) {
                         TRACE_ERROR("DisplayPort font write failed for glyph %u: %i\n", char_index, result);
