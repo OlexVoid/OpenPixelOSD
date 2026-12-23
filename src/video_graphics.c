@@ -128,9 +128,16 @@ static const uint8_t colorMatrix[4][16] = { {0,1,2,3,4,5,6,7,2,2,2,2,2,2,2,2},
 
 EXEC_RAM void video_draw_char_at(char ch, uint16_t x, uint16_t y, uint8_t font)
 {
-    UNUSED(font);
     //uint8_t fontColor[] = {PX_WHITE, PX_GREEN, PX_YELLOW, PX_RED};
-    const font_t *glyph = &font_data[(uint8_t)ch * FONT_STRIDE / sizeof(font_t)];
+#if defined(USE_COLOR)
+    const uint16_t char_index = (uint8_t)ch;
+#else
+    uint16_t char_index = ((uint16_t)(font & 0x03U) << 8) | (uint8_t)ch;
+    if (char_index >= FONT_CHARS) {
+        char_index = (uint8_t)ch;
+    }
+#endif
+    const font_t *glyph = &font_data[char_index * FONT_STRIDE / sizeof(font_t)];
 
     for (uint16_t glyph_row = 0; glyph_row < FONT_HEIGHT; glyph_row++) {
 

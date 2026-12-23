@@ -34,6 +34,8 @@ CMakeLists.txt                       - top‑level build file
 
 - `src/canvas_char.*` – double‑buffered character canvas used for text rendering onto the video overlay.
 
+- Monochrome MSP DisplayPort supports iNav's two 256-glyph font pages on SD and HD builds. The low two attribute bits select a page (values 0 and 1); DisplayPort font writes use a 16-bit glyph index and 64-byte glyph payload.
+
 - `python/` – scripts to convert fonts or bitmaps into C arrays for embedding. For example, `convert_logo.py` reads an image, maps colors to 2‑bpp pixels, and outputs a header file. `font_updater.py` sends font data over serial using **MSP** commands.
 
 #### Build and Continuous Integration

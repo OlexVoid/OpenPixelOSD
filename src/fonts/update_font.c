@@ -17,7 +17,7 @@ extern uint8_t __font_end;
 #define FLASH_FONT_ADDRESS      ((uint32_t)&__font_start)
 #define FLASH_FONT_SIZE         ((uint32_t)(&__font_end - &__font_start))
 #define FONT_CHARS_SIZE         64U // 64 bytes per char
-#define FONT_CHARS_COUNT        256U // 256 charters (0x00 - 0xFF)
+#define FONT_CHARS_COUNT        512U // Two 256-character font pages
 
 #define FLASH_FONT_START_PAGE   ((FLASH_FONT_ADDRESS - FLASH_BANK1_BASE) / FLASH_PAGE_SIZE)
 #define FLASH_FONT_NB_PAGES     (FLASH_FONT_SIZE / FLASH_PAGE_SIZE)
@@ -67,9 +67,10 @@ int update_font_erase_all(void)
     return UPDATE_FONT_OK;
 }
 
-int update_font_symbol_write(uint8_t char_index, const uint8_t *data_64bytes, size_t data_size)
+int update_font_symbol_write(uint16_t char_index, const uint8_t *data_64bytes, size_t data_size)
 {
     if (data_size != FONT_CHARS_SIZE || data_64bytes == NULL) return UPDATE_FONT_ERR_INVALID_SIZE;
+    if (char_index >= FONT_CHARS_COUNT) return UPDATE_FONT_ERR_OUT_OF_RANGE;
 
     uint32_t char_offset = char_index * FONT_CHARS_SIZE;
     if (char_offset + FONT_CHARS_SIZE > FLASH_FONT_SIZE) return UPDATE_FONT_ERR_OUT_OF_RANGE;
@@ -127,9 +128,10 @@ int update_font_symbol_write(uint8_t char_index, const uint8_t *data_64bytes, si
     return UPDATE_FONT_OK;
 }
 
-int update_font_symbol_write_bulk(uint8_t char_index, const uint8_t *data_64bytes, size_t data_size)
+int update_font_symbol_write_bulk(uint16_t char_index, const uint8_t *data_64bytes, size_t data_size)
 {
     if (data_size != FONT_CHARS_SIZE || data_64bytes == NULL) return UPDATE_FONT_ERR_INVALID_SIZE;
+    if (char_index >= FONT_CHARS_COUNT) return UPDATE_FONT_ERR_OUT_OF_RANGE;
 
     uint32_t char_offset = char_index * FONT_CHARS_SIZE;
     if (char_offset + FONT_CHARS_SIZE > FLASH_FONT_SIZE) return UPDATE_FONT_ERR_OUT_OF_RANGE;
