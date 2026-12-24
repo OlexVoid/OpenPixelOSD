@@ -34,6 +34,8 @@ CMakeLists.txt                       - top‑level build file
 
 - `src/canvas_char.*` – double‑buffered character canvas used for text rendering onto the video overlay.
 
+- With `-DINAV512FONT=ON`, monochrome MSP DisplayPort supports iNav's two 256-glyph font pages on SD and HD builds. The low two attribute bits select a page (values 0 and 1); DisplayPort font writes use a 16-bit glyph index and 64-byte glyph payload.
+
 - `python/` – scripts to convert fonts or bitmaps into C arrays for embedding. For example, `convert_logo.py` reads an image, maps colors to 2‑bpp pixels, and outputs a header file. `font_updater.py` sends font data over serial using **MSP** commands.
 
 #### Build and Continuous Integration
@@ -54,7 +56,7 @@ The GitHub workflow in `.github/workflows/build.yml` checks out the repo, instal
 
 The project is licensed under GPL‑2.0, as noted in the LICENSE file. With these parts in mind, a newcomer can navigate the firmware, experiment with modifying fonts/logo data, and extend the OSD functionality.
 
-*Important configuration options live in the main `CMakeLists.txt`. The `TARGET_MCU` variable switches between `STM32G431` and `STM32G474` builds. The `TARGET_BOARD` variable selects a board directory under `src/targets/` (default `GENERIC`).*
+*Important configuration options live in the main `CMakeLists.txt`. The `TARGET_MCU` variable switches between `STM32G431` and `STM32G474` builds. The `TARGET_BOARD` variable selects a board directory under `src/targets/` (default `GENERIC`). Set `-DINAV512FONT=ON` to enable 512-glyph support on monochrome SD/HD builds; combine it with `-DBUILD_VARIANT=HD` for HD, or omit `BUILD_VARIANT` for SD. Without this option, monochrome builds retain 256 glyphs and reserve 16 KB for the MSP font; STM32G474 COLOR keeps its existing 32 KB font allocation.*
 
 ### Board targets
 
@@ -70,7 +72,7 @@ Each board lives in its own directory `src/targets/<TARGET_BOARD>/`:
 
 Discovery is automatic: to add a board, create the directory with its `target.h` (plus `target.c` and `target.cmake` if it has a VTX/PA), then build with `-DTARGET_BOARD=<name>`. Nothing in `CMakeLists.txt` or the source tree needs editing. An unknown `TARGET_BOARD` fails configuration with a list of the available ones.
 
-**VTX/PA is a property of the board, not a build variant.** `BUILD_VARIANT` now only carries the orthogonal options `NO_OSC`, `BLINKY`, `MCO`, `PA_DEBUG` (combine with `+`). `PA_DEBUG` compiles in the PA closed-loop OSD debug overlay (`debug_pa_loop()` and its field-edge trigger); it is off by default.
+**VTX/PA is a property of the board, not a build variant.** `BUILD_VARIANT` carries the orthogonal options `NO_OSC`, `BLINKY`, `MCO`, `PA_DEBUG`, `HD`, `GRAPHICS`, and `COLOR` (combine with `+`). `PA_DEBUG` compiles in the PA closed-loop OSD debug overlay (`debug_pa_loop()` and its field-edge trigger); it is off by default.
 
 Current targets:
 

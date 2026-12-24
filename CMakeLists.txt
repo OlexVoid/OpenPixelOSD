@@ -14,6 +14,7 @@ cmake_minimum_required(VERSION 3.22)
 # VTX/PA is NOT a build variant -- it is a property of the selected
 # TARGET_BOARD, declared in that board's target.cmake (see below).
 set(BUILD_VARIANT "" CACHE STRING "Build variant: NO_OSC, BLINKY, MCO, PA_DEBUG, SWO, HD, GRAPHICS, COLOR (combine with +)")
+option(INAV512FONT "Enable iNav two-page, 512-glyph monochrome font support" OFF)
 
 set(TARGET_MCU "" CACHE STRING "Target MCU (e.g., STM32G431, STM32G474)")
 # set default to G431 if not specified
@@ -153,7 +154,7 @@ if(TARGET_MCU STREQUAL "STM32G431")
             MCU_TYPE=\"STM32G431\"
             STM32G431xx
     )
-    set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/stm32g431cbux_flash.ld)
+    set(LINKER_SCRIPT_TEMPLATE ${CMAKE_SOURCE_DIR}/stm32g431cbux_flash.ld)
     set(STARTUP_ASSEMBLY_FILE ./src/stm32g4xx/startup_stm32g431xx.s)
 elseif(TARGET_MCU STREQUAL "STM32G474")
     message(STATUS "Building for STM32G474")
@@ -161,7 +162,7 @@ elseif(TARGET_MCU STREQUAL "STM32G474")
             MCU_TYPE=\"STM32G474\"
             STM32G474xx
     )
-    set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/stm32g474ceux_flash.ld)
+    set(LINKER_SCRIPT_TEMPLATE ${CMAKE_SOURCE_DIR}/stm32g474ceux_flash.ld)
     set(STARTUP_ASSEMBLY_FILE ./src/stm32g4xx/startup_stm32g474xx.s)
     set(SOURCE src/fonts/font_system.c)
 else()
@@ -241,6 +242,23 @@ if(BUILD_VARIANT MATCHES "(^|\\+)GRAPHICS($|\\+)" AND TARGET_MCU STREQUAL "STM32
     set(BUILD_NAME "${BUILD_NAME}_GRAPHICS")
     add_compile_definitions(USE_GRAPHICS)
 endif()
+
+set(MSP_FONT_SIZE 0x4000)
+if(INAV512FONT)
+    if(BUILD_VARIANT MATCHES "(^|\\+)COLOR($|\\+)")
+        message(FATAL_ERROR "INAV512FONT is supported for monochrome builds, not COLOR builds")
+    endif()
+    message(STATUS "Building with iNav 512-glyph font support")
+    set(BUILD_NAME "${BUILD_NAME}_INAV512FONT")
+    set(MSP_FONT_SIZE 0x8000)
+    add_compile_definitions(USE_INAV512FONT)
+elseif(TARGET_MCU STREQUAL "STM32G474" AND BUILD_VARIANT MATCHES "(^|\\+)COLOR($|\\+)")
+    set(MSP_FONT_SIZE 0x8000)
+endif()
+
+get_filename_component(LINKER_SCRIPT_NAME "${LINKER_SCRIPT_TEMPLATE}" NAME)
+set(LINKER_SCRIPT "${CMAKE_BINARY_DIR}/${LINKER_SCRIPT_NAME}")
+configure_file("${LINKER_SCRIPT_TEMPLATE}" "${LINKER_SCRIPT}" @ONLY)
 
 add_compile_definitions(
         USE_FULL_LL_DRIVER

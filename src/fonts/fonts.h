@@ -15,7 +15,11 @@
 //#include "font_bf_vision_color.h"
 
 #else
+#if defined(USE_INAV512FONT)
+#include "fonts/font_inav512_default.h"
+#else
 #include "fonts/font_bf_default.h"
+#endif
 #endif
 
 

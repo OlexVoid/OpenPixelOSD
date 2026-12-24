@@ -91,6 +91,7 @@ EXEC_RAM bool msp_displayport_handle_msp(uint8_t owner, uint16_t msp_cmd, uint16
     switch(msp_cmd) {
     case MSP_DISPLAYPORT:
         if (osdState == OSD_MSP) {
+            if (data_size < 1) break;
             msp_displayport_cmd_t sub_cmd = payload[0];
             switch(sub_cmd) {
             case MSP_DISPLAYPORT_KEEPALIVE: // 0 -> Open/Keep-Alive DisplayPort
@@ -144,12 +145,26 @@ EXEC_RAM bool msp_displayport_handle_msp(uint8_t owner, uint16_t msp_cmd, uint16
                 break;
             
             case MSP_DISPLAYPORT_DRAW_SYSTEM:
-                msp_draw_system(payload[1], payload[2], payload[3]);
+                if (data_size >= 4) {
+                    msp_draw_system(payload[1], payload[2], payload[3]);
+                }
                 break;
 
             case MSP_DISPLAYPORT_FONTCHAR_WRITE:
                 #ifndef USE_COLOR
-                update_font_symbol_write_bulk(payload[1], &payload[4], data_size - 4);
+                if (data_size == 68) {
+#if defined(USE_INAV512FONT)
+                    uint16_t char_index = (uint16_t)payload[1] | ((uint16_t)payload[2] << 8);
+#else
+                    uint16_t char_index = payload[1];
+#endif
+                    int result = update_font_symbol_write_bulk(char_index, &payload[4], data_size - 4);
+                    if (result != UPDATE_FONT_OK) {
+                        TRACE_ERROR("DisplayPort font write failed for glyph %u: %i\n", char_index, result);
+                    }
+                } else {
+                    TRACE_WARNING("Rejected DisplayPort font payload size %u\n", data_size);
+                }
                 #endif
                 break;
 
@@ -161,7 +176,16 @@ EXEC_RAM bool msp_displayport_handle_msp(uint8_t owner, uint16_t msp_cmd, uint16
         break;
 
     case  MSP_OSD_CHAR_WRITE:
-        update_font_symbol_write(payload[0], &payload[1], data_size - 1);
+        #ifndef USE_COLOR
+        if (data_size >= 1) {
+            int result = update_font_symbol_write(payload[0], &payload[1], data_size - 1);
+            if (result != UPDATE_FONT_OK) {
+                TRACE_ERROR("MSP OSD font write failed for glyph %u: %i\n", payload[0], result);
+            }
+        } else {
+            TRACE_WARNING("Rejected empty MSP OSD font payload\n");
+        }
+        #endif
         break;
     default:
         return false;
