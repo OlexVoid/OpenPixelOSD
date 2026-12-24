@@ -18,8 +18,8 @@ typedef enum {
   ADC1_CH_COUNT
 } adc1_ch_t;
 
-#define LED_STATE_Pin LL_GPIO_PIN_6
-#define LED_STATE_GPIO_Port GPIOC
+#define LED_STATE_Pin LL_GPIO_PIN_8
+#define LED_STATE_GPIO_Port GPIOA
 
 //
 // Reserved pins for future features

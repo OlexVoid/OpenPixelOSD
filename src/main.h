@@ -96,7 +96,7 @@
 
 // Video input 1 PA7
 #ifndef VIDEO1_INPUT_ENABLED 
-#define VIDEO1_INPUT_ENABLED                    true
+#define VIDEO1_INPUT_ENABLED                    false
 #endif
 #ifndef VIDEO1_INPUT_GAIN
 #define VIDEO1_INPUT_GAIN                       1
@@ -104,7 +104,7 @@
 
 // Video input 2 PA3
 #ifndef VIDEO2_INPUT_ENABLED 
-#define VIDEO2_INPUT_ENABLED                    false
+#define VIDEO2_INPUT_ENABLED                    true
 #endif
 #ifndef VIDEO2_INPUT_GAIN
 #define VIDEO2_INPUT_GAIN                       1
